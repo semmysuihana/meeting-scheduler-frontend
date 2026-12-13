@@ -59,7 +59,7 @@ export default function Home() {
           </div>
 
           <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {data &&
+            {Array.isArray(data) &&
               data.map((organizer: Organizer) => (
                 <div
   key={organizer.id}
@@ -84,8 +84,11 @@ export default function Home() {
     </span>
 
     <ul className="mt-1 ml-4 list-disc text-gray-600 dark:text-gray-400 text-sm space-y-1">
-      {organizer.working_hours ? (
-        Object.entries(organizer.working_hours).map(([day, hours]) => (
+      {organizer.working_hours &&
+      Object.entries(organizer.working_hours).some(([, hours]) => hours) ? (
+        Object.entries(organizer.working_hours)
+          .filter(([, hours]) => hours)
+          .map(([day, hours]) => (
           <li key={day}>
             {handleTimezone(organizer.timezone, day, timezones, hours)}
           </li>

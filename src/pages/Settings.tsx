@@ -141,9 +141,13 @@ export default function Setting() {
               </div>
 
               <ul className="list-disc list-inside text-gray-300 space-y-1">
-                {setting.blackouts.map((date, index) => (
-                  <li key={index}>{date}</li>
-                ))}
+                {Array.isArray(setting.blackouts) && setting.blackouts.length > 0 ? (
+                  setting.blackouts.map((date, index) => (
+                    <li key={index}>{date}</li>
+                  ))
+                ) : (
+                  <li>No blackout dates</li>
+                )}
               </ul>
             </div>
           </div>

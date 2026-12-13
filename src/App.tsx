@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
+import Admin from "./pages/Admin";
 import DetailBook from "./pages/DetailBook";
 import NotFound from "./pages/NotFound";
 import Layout from "./component/Layout";
@@ -15,13 +16,11 @@ function App() {
     <Routes>
 
       <Route path="/" element={<Home />} />
+      <Route path="/admin" element={<Admin />} />
       <Route path="/book/:id" element={<DetailBook />} />
 
-      {/* Halaman dengan layout */}
       <Route element={<Layout />}>
-        <Route path="organizer/:id/settings/edit/:edit" element={<EditSetting  />} />
         <Route path="organizer/:id/settings/edit/:edit" element={<EditSetting />} />
-        <Route path="organizer/:id/settings/edit/:edit" element={<EditSetting  />} />
         <Route path="organizer/:id/dashboard" element={<Dashboard />} />
         <Route path="organizer/:id/booking" element={<Booking />} />
         <Route path="organizer/:id/settings" element={<Settings />} />

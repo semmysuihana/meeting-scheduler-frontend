@@ -37,32 +37,31 @@ interface ConvertedBlackout {
   userTz: string,
   organizerTz: string
 ): ConvertedBlackout[] {
-  return blackouts.map(item => {
+  if (!Array.isArray(blackouts)) return [];
+  return blackouts.flatMap(item => {
     let startOrg, endOrg;
-    // CASE 1: item adalah string tanggal → "2025-11-14"
     if (typeof item === "string") {
       startOrg = DateTime.fromISO(item, { zone: organizerTz }).startOf("day");
       endOrg   = DateTime.fromISO(item, { zone: organizerTz }).endOf("day");
-    }
-
-    // CASE 2: item object dengan start / end  
-    else if (typeof item === "object" && item.start && item.end) {
+    } else if (typeof item === "object" && item.start && item.end) {
       startOrg = DateTime.fromISO(item.start, { zone: organizerTz });
       endOrg   = DateTime.fromISO(item.end, { zone: organizerTz });
     }
 
-    // convert ke user TZ
+    if (!startOrg?.isValid || !endOrg?.isValid) return [];
+
     const startUser = startOrg.setZone(userTz);
     const endUser   = endOrg.setZone(userTz);
+    if (!startUser.isValid || !endUser.isValid) return [];
 
-    return {
+    return [{
       startUser,
       endUser,
-      startISO: startUser.toISO(),
-      endISO: endUser.toISO(),
+      startISO: startUser.toISO() || "",
+      endISO: endUser.toISO() || "",
       startDate: startUser.toFormat("yyyy-MM-dd HH:mm"),
       endDate: endUser.toFormat("yyyy-MM-dd HH:mm"),
-    };
+    }];
   });
 }
 
@@ -77,10 +76,14 @@ function convertWorkingHours(
   day: string,
   hours: string
 ) {
-  if (!organizerTz || !userTz || !day || !hours) return null;
+  if (!organizerTz || !userTz || !day || !hours || !hours.includes("-")) return null;
 
-  const [startHour, startMinute] = hours.split("-")[0].split(":").map(Number);
-  const [endHour, endMinute] = hours.split("-")[1].split(":").map(Number);
+  const [startPart, endPart] = hours.split("-");
+  if (!startPart?.includes(":") || !endPart?.includes(":")) return null;
+
+  const [startHour, startMinute] = startPart.split(":").map(Number);
+  const [endHour, endMinute] = endPart.split(":").map(Number);
+  if ([startHour, startMinute, endHour, endMinute].some((value) => Number.isNaN(value))) return null;
 
   const startDT = DateTime.fromObject(
     { hour: startHour, minute: startMinute },
@@ -183,6 +186,7 @@ interface WorkingHourItem {
 
     const cleanRange = range.replace(" (Next Day)", "");
     const [start, end] = cleanRange.split("-");
+    if (!start || !end) return;
 
     console.log(`[Range ${idx}] Clean start: ${start}, end: ${end}`);
 

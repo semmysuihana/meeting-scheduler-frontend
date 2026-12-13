@@ -106,13 +106,13 @@ export default function EditSetting() {
     console.log("ini data", d)
     setForm({
       name: d.name || "",
-      meeting_duration: d.meeting_duration || "",
-      min_notice_minutes: d.min_notice_minutes || "",
-      buffer_before: d.buffer_before || "",
-      buffer_after: d.buffer_after || "",
+      meeting_duration: d.meeting_duration ?? "",
+      min_notice_minutes: d.min_notice_minutes ?? "",
+      buffer_before: d.buffer_before ?? 0,
+      buffer_after: d.buffer_after ?? 0,
       timezone: d.timezone || "",
       working_hours: fullWorkingHours,
-      blackouts: d.blackouts || [],
+      blackouts: Array.isArray(d.blackouts) ? d.blackouts : [],
     });
   }, [data]);
 
@@ -260,13 +260,13 @@ function mapBookingToMyForm(booking: ApiBooking): MyFormState {
 
   return {
     name: booking.name || "",
-    meeting_duration: booking.meeting_duration || 60,
-    min_notice_minutes: booking.min_notice_minutes || 60,
-    buffer_before: booking.buffer_before || 0,
-    buffer_after: booking.buffer_after || 0,
+    meeting_duration: booking.meeting_duration ?? 60,
+    min_notice_minutes: booking.min_notice_minutes ?? 60,
+    buffer_before: booking.buffer_before ?? 0,
+    buffer_after: booking.buffer_after ?? 0,
     timezone: booking.timezone || "",
     working_hours: fullWorkingHours,
-    blackouts: booking.blackouts || [],
+    blackouts: Array.isArray(booking.blackouts) ? booking.blackouts : [],
   };
 }
 

@@ -106,25 +106,16 @@ function FormData({
 
   /* Convert working hours → user timezone (handleDayLabel) */
   useEffect(() => {
-    if (timezones && meeting.timezone && meeting.working_hours) {
-      const apiWorkingHours: Record<string, string> = Object.fromEntries(
-  Object.entries(meeting.working_hours).map(([day, wh]) => [
-    day,
-    `${wh.start}-${wh.end}`
-  ])
-);
-const converted = handleDayLabel(
-  meeting.timezone,
-  timezones,
-  apiWorkingHours
-);
-
-      setWorkingHours(converted);   // ← WorkingHourItem[]
-
-      const allowedDays = converted.map(d => d.dayLabel.toLowerCase());
-      setDayLabel(allowedDays);
+    if (!timezones || !meeting.timezone || !meeting.working_hours) return;
+    const apiWorkingHours: Record<string, string> = {};
+    for (const [day, wh] of Object.entries(meeting.working_hours)) {
+      if (!wh?.start || !wh?.end) continue;
+      apiWorkingHours[day] = `${wh.start}-${wh.end}`;
     }
-  }, [meeting]);
+    const converted = handleDayLabel(meeting.timezone, timezones, apiWorkingHours);
+    setWorkingHours(converted);
+    setDayLabel(converted.map((item) => item.dayLabel.toLowerCase()));
+  }, [meeting, timezones]);
 
   /* Default timezone */
   useEffect(() => {
@@ -193,7 +184,7 @@ const converted = handleDayLabel(
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white"
+                  className="block w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2 text-base text-white outline-none focus:border-indigo-400"
                 />
               </div>
 
@@ -205,7 +196,7 @@ const converted = handleDayLabel(
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   type="email"
-                  className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white"
+                  className="block w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2 text-base text-white outline-none focus:border-indigo-400"
                 />
               </div>
 
@@ -230,54 +221,80 @@ const converted = handleDayLabel(
               </div>
 
               {/* Date */}
-              <div className="sm:col-span-3">
-                <label className="block text-sm/6 font-medium text-white">Date</label>
-
-                <DatePicker
-                  selected={selectedDate}
-                  onChange={(date) => setSelectedDate(date)}
-                  minDate={new Date()}
-                  maxDate={new Date(Date.now() + 14 * 86400000)}
-                  filterDate={(date) => {
-                    const dayName = date
-                      .toLocaleDateString("en-US", { weekday: "long" })
-                      .toLowerCase();
-                    return dayLabel.includes(dayName);
-                  }}
-                  className="bg-gray-900 text-white border border-gray-700 rounded-md p-2"
-                  placeholderText="Choose a date"
-                />
-              </div>
-
-              {/* Time */}
-              {selectedDate && (
-                <div className="sm:col-span-3">
-                  <label className="block text-sm/6 font-medium text-white">
-                    Time
-                  </label>
-
-                  <select
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    className="w-full rounded-md bg-gray-900 py-2 pl-3 text-sm text-white"
-                  >
-                    <option value="">Choose a time</option>
-                    {timeOption.map((t, i) => (
-                      <option key={i}>{t}</option>
-                    ))}
-                  </select>
+              <div className="sm:col-span-6 grid gap-6 lg:grid-cols-[auto,1fr]">
+                <div>
+                  <label className="mb-3 block text-sm font-medium text-white">Date</label>
+                  <div className="booking-calendar rounded-2xl border border-gray-700 bg-gray-200 p-2">
+                    <DatePicker
+                      inline
+                      selected={selectedDate}
+                      onChange={(date) => {
+                        setSelectedDate(date);
+                        setSelectedTime("");
+                      }}
+                      minDate={new Date()}
+                      maxDate={new Date(Date.now() + 14 * 86400000)}
+                      filterDate={(date) => {
+                        const dayName = date
+                          .toLocaleDateString("en-US", { weekday: "long" })
+                          .toLowerCase();
+                        return dayLabel.includes(dayName);
+                      }}
+                    />
+                  </div>
+                  <p className="mt-2 text-xs text-gray-400">Gray days are outside working hours.</p>
                 </div>
-              )}
+
+                <div>
+                  <label className="mb-3 block text-sm font-medium text-white">Time</label>
+                  {!selectedDate ? (
+                    <p className="rounded-xl border border-dashed border-gray-700 px-4 py-8 text-sm text-gray-400">
+                      Choose an open day on the calendar.
+                    </p>
+                  ) : timeOption.length === 0 ? (
+                    <p className="rounded-xl border border-gray-700 bg-gray-950 px-4 py-8 text-sm text-gray-300">
+                      No open times left on this day.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      {timeOption.map((slot) => (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => setSelectedTime(slot)}
+                          className={`rounded-xl border px-3 py-2 text-sm ${
+                            selectedTime === slot
+                              ? "border-indigo-400 bg-indigo-600 text-white"
+                              : "border-gray-700 bg-gray-950 text-gray-200 hover:border-indigo-400"
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
+        {(message || alert) && (
+          <p className={`mt-4 rounded-xl border px-4 py-3 text-sm ${
+            /success|updated/i.test(message || alert)
+              ? "border-emerald-800 bg-emerald-950/70 text-emerald-100"
+              : "border-rose-800 bg-rose-950/70 text-rose-100"
+          }`}>
+            {message || alert}
+          </p>
+        )}
+
         <div className="mt-6 flex items-center justify-end">
           <button
             type="submit"
-            className="rounded-md bg-indigo-500 px-3 py-2 text-sm font-semibold text-white"
+            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
           >
-            Submit
+            Book this time
           </button>
         </div>
       </form>
@@ -291,15 +308,19 @@ const converted = handleDayLabel(
 
 
 function convertMeeting(meeting: MeetingSimple): MeetingDetail {
+  const hours = meeting.working_hours || {};
+  const blackouts = Array.isArray(meeting.blackouts) ? meeting.blackouts : [];
   return {
     ...meeting,
     working_hours: Object.fromEntries(
-      Object.entries(meeting.working_hours).map(([day, hrs]) => {
+      Object.entries(hours).flatMap(([day, hrs]) => {
+        if (typeof hrs !== "string" || !hrs.includes("-")) return [];
         const [start, end] = hrs.split("-");
-        return [day, { start, end }];
+        if (!start || !end) return [];
+        return [[day, { start, end }]];
       })
     ),
-    blackouts: meeting.blackouts.map((date, i) => ({
+    blackouts: blackouts.filter(Boolean).map((date, i) => ({
       id: i + 1,
       start: date,
       end: date
@@ -360,18 +381,9 @@ function DetailBook() {
               {meeting.name}
             </h1>
         <p className="mt-4 text-gray-400">
-  {meeting.timezone} (GMT{DateTime.now().setZone(meeting.timezone).toFormat("Z")}) → 
-  {timezones} (GMT{DateTime.now().setZone(timezones).toFormat("Z")})
-  
-  <span className="ml-2">
-    {(() => {
-      const meetingOffset = DateTime.now().setZone(meeting.timezone).offset;
-      const userOffset = DateTime.now().setZone(timezones).offset;
-      const diffHours = (meetingOffset - userOffset) / 60;
-      return diffHours > 0 ? `+${diffHours} jam` : `${diffHours} jam`;
-    })()}
-  </span>
-</p>
+          {meeting.timezone}
+          {timezones ? ` → ${timezones}` : ""}
+        </p>
           </div>
 
           {/* Info Grid */}
@@ -383,12 +395,14 @@ function DetailBook() {
               </h3>
               {meeting.working_hours ? (
                 <ul className="space-y-2 text-gray-300">
-                  {Object.entries(meeting.working_hours).map(([day, hours]: [string, string]) => (
+                  {Object.entries(meeting.working_hours)
+                    .filter(([, hours]) => hours)
+                    .map(([day, hours]: [string, string]) => (
                     <li
                       key={day}
                       className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-gray-700 pb-2"
                     >
-                      {meeting.timezone && (
+                      {meeting.timezone && timezones && (
                         <div className="flex items-center justify-between sm:justify-start w-full sm:w-auto">
                           {handleTimezone(meeting.timezone, day, timezones, hours)}
                          </div>
@@ -405,7 +419,7 @@ function DetailBook() {
                   <h4 className="text-sm font-semibold text-indigo-300 mb-2">
                     Blackout
                   </h4>
-                   {meeting.blackouts.length > 0 ? (
+                   {Array.isArray(meeting.blackouts) && meeting.blackouts.length > 0 ? (
                   <ul className="space-y-2 text-gray-300">
                     {meeting.blackouts.map((date, i) => (
   <li key={i}>{date}</li>
@@ -479,9 +493,18 @@ function DetailBook() {
           </div>
         </div>
       ) : (
-        <p className="text-center text-gray-400 mt-10">
-          Data meeting tidak ditemukan.
-        </p>
+        <div className="mx-auto mt-10 max-w-lg rounded-2xl border border-rose-900 bg-gray-900 p-8 text-center">
+          <p className="text-lg font-semibold text-white">This organizer could not be opened</p>
+          <p className="mt-2 text-sm text-rose-200">
+            {alert || "No meeting details were returned for this page."}
+          </p>
+          <Link
+            to="/"
+            className="mt-6 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-500"
+          >
+            Back to home
+          </Link>
+        </div>
       )}
     </div>
     </>

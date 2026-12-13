@@ -70,16 +70,17 @@ function Booking() {
     } else {
       setAlert("Invalid ID");
     }
-  }, [id]);
+  }, [id, fetchData, setAlert]);
   useEffect(() => {
     if(showAlert==false) {
       setAlert("");
     }
-  }, [showAlert])
+  }, [showAlert, setAlert])
   useEffect(() => {
+    if (!alert || !id) return;
     fetchData(`book/${id}/booking`);
-    if (alert) setShowAlert(true);    
-  }, [alert]);
+    setShowAlert(true);
+  }, [alert, id, fetchData]);
 
    useEffect(() => {
     if (selectedDate) {
@@ -172,11 +173,10 @@ const ModalReschedule = () => {
   // MAX DATE (hari ke-14 dari sekarang)
   const maxDateUser = todayUser.plus({ days: 14 });
   return (
-     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-60 z-50">
-      <div className="bg-gray-800 p-6 rounded-xl w-96 shadow-lg text-white space-y-6">
+     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+      <div className="max-h-[90vh] w-full max-w-3xl space-y-6 overflow-y-auto rounded-2xl border border-gray-700 bg-gray-900 p-6 text-white shadow-lg">
 
-        {/* Title */}
-        <h2 className="text-xl font-bold text-center">Reschedule Booking</h2>
+        <h2 className="text-center text-xl font-bold">Reschedule booking</h2>
         {/* Working hours */}
         <div>
           <label className="block mb-2 font-semibold text-gray-300">
@@ -199,50 +199,61 @@ const ModalReschedule = () => {
         </div>
 
         {/* Date Picker */}
-        <div>
-          <label className="block mb-2 font-semibold text-gray-300">
-            Choose New Date
-          </label>
+        <div className="grid gap-6 lg:grid-cols-[auto,1fr]">
+          <div>
+            <label className="mb-3 block font-semibold text-gray-300">
+              Choose a new date
+            </label>
+            <div className="booking-calendar rounded-2xl border border-gray-700 bg-gray-950 p-2">
+              <DatePicker
+                inline
+                selected={selectedDate}
+                onChange={(date) => {
+                  setSelectedDate(date);
+                  setSelectedTime("");
+                }}
+                minDate={todayUser.toJSDate()}
+                maxDate={maxDateUser.toJSDate()}
+                filterDate={(date) => {
+                  const dayName = date
+                    .toLocaleDateString("en-US", { weekday: "long" })
+                    .toLowerCase();
+                  return dayLabel.includes(dayName);
+                }}
+              />
+            </div>
+          </div>
 
-          <DatePicker
-          
-            selected={selectedDate}
-            onChange={(date) => setSelectedDate(date)}
-            minDate={todayUser.toJSDate()}
-            maxDate={maxDateUser.toJSDate()}
-            filterDate={(date) => {
-    const dayName = date
-      .toLocaleDateString("en-US", { weekday: "long" })
-      .toLowerCase();
-
-    // Langsung cocokkan dengan dayLabel
-    return dayLabel.includes(dayName);
-  }}
-            className="w-full p-3 rounded bg-gray-700 focus:ring focus:ring-blue-400 outline-none"
-            calendarClassName="bg-gray-800 text-white"
-          />
+          <div>
+            <label className="mb-3 block font-semibold text-gray-300">Time</label>
+            {!selectedDate ? (
+              <p className="rounded-xl border border-dashed border-gray-700 px-4 py-8 text-sm text-gray-400">
+                Choose an open day first.
+              </p>
+            ) : timeOption.length === 0 ? (
+              <p className="rounded-xl border border-gray-700 px-4 py-8 text-sm text-gray-300">
+                No open times on this day.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                {timeOption.map((time) => (
+                  <button
+                    key={time}
+                    type="button"
+                    onClick={() => setSelectedTime(time)}
+                    className={`rounded-xl border px-3 py-2 text-sm ${
+                      selectedTime === time
+                        ? "border-indigo-400 bg-indigo-600"
+                        : "border-gray-700 bg-gray-950 hover:border-indigo-400"
+                    }`}
+                  >
+                    {time}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-
-        {/* Time Picker */}
-        {selectedDate && <div className="sm:col-span-3">
-      <label htmlFor="time" className="block text-sm/6 font-medium text-white">
-        Time
-      </label>
-      <select
-        id="time"
-        name="time"
-        value={selectedTime}
-        onChange={(e) => setSelectedTime(e.target.value)}
-        className="col-start-1 row-start-1 w-full appearance-none rounded-md bg-gray-900 py-2 pr-8 pl-3 text-sm text-white border border-gray-700 focus:border-indigo-500 focus:ring-indigo-500"
-      >
-        <option value="" selected>Choose a time</option>
-        {timeOption.map((time, index) => (
-          <option key={index} value={time}>
-            {time}
-          </option>
-        ))}
-      </select>
-    </div>}
 
         {/* Buttons */}
         <div className="flex justify-end gap-2">

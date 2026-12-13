@@ -1,6 +1,6 @@
 import RealtimeClock from "./../component/RealtimeClock";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function Navbar({
   timezones,
@@ -94,10 +94,13 @@ export default function Navbar({
           <div className="flex flex-col sm:flex-row items-center justify-between h-auto sm:h-16 py-3 sm:py-0">
 
             {/* Title */}
-            <div className="flex items-center justify-center sm:justify-start gap-2">
-              <span className="text-indigo-500 text-2xl font-bold">
+            <div className="flex items-center justify-center gap-4 sm:justify-start">
+              <Link to="/" className="text-2xl font-bold text-indigo-400">
                 Meeting Scheduler
-              </span>
+              </Link>
+              <Link to="/admin" className="rounded-lg px-3 py-1 text-sm text-gray-200 hover:bg-gray-700">
+                Admin
+              </Link>
             </div>
 
             {/* Clock */}

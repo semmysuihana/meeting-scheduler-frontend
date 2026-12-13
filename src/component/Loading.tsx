@@ -1,6 +1,6 @@
 export default function Loading() {
     return(
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/75">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/80">
           <svg
             aria-hidden="true"
             className="w-12 h-12 animate-spin fill-blue-600 text-gray-200"

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, Outlet, useParams } from "react-router-dom";
+import { Link, NavLink, Outlet, useParams } from "react-router-dom";
 
 interface NavbarProps {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -7,7 +7,7 @@ interface NavbarProps {
 
 function Navbar({ setOpen }: NavbarProps) {
   return (
-    <nav className="fixed top-0 left-0 w-full h-14 bg-neutral-900 border-b border-neutral-700 z-50 px-4 flex items-center justify-between text-white">
+    <nav className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-gray-800 bg-gray-950 px-4 text-white">
       {/* Hamburger mobile */}
       <button
         onClick={() => setOpen((prev) => !prev)}
@@ -24,7 +24,7 @@ function Navbar({ setOpen }: NavbarProps) {
         </svg>
       </button>
 
-      <h1 className="text-lg font-semibold">Meeting Scheduler</h1>
+      <Link to="/" className="text-lg font-semibold">Meeting Scheduler</Link>
 
       <div className="w-8 h-8 bg-neutral-600 rounded-full"></div>
     </nav>
@@ -40,17 +40,14 @@ interface SidebarProps {
 }
 
 function Sidebar({ open, setOpen, id }: SidebarProps) {
-  const { pathname } = useLocation();
-
   const menus = [
     { name: "Dashboard", path: `/organizer/${id}/dashboard` },
+    { name: "Bookings", path: `/organizer/${id}/booking` },
     { name: "Settings", path: `/organizer/${id}/settings` },
-    { name: "Booking", path: `/organizer/${id}/booking` },
   ];
 
   return (
     <>
-      {/* Overlay Mobile */}
       {open && (
         <div
           className="fixed inset-0 bg-black/40 sm:hidden z-30"
@@ -59,31 +56,36 @@ function Sidebar({ open, setOpen, id }: SidebarProps) {
       )}
 
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-neutral-900 text-white border-r border-neutral-700 z-40 transform transition-transform
+        className={`fixed top-0 left-0 h-full w-64 bg-gray-950 text-white border-r border-gray-800 z-40 transform transition-transform
           ${open ? "translate-x-0" : "-translate-x-full"} sm:translate-x-0`}
       >
-        <div className="px-4 py-4 text-xl font-semibold border-b border-neutral-700">
-          Menu
+        <div className="flex h-14 items-center border-b border-gray-800 px-4 text-lg font-semibold">
+          Admin
         </div>
 
-        <ul className="mt-2">
+        <ul className="mt-3">
           {menus.map((menu) => (
             <li key={menu.path}>
-              <Link
+              <NavLink
                 to={menu.path}
-                className={`block px-4 py-2 rounded mx-2 mb-1
-                  ${
-                    pathname === menu.path
-                      ? "bg-blue-600 text-white"
-                      : "hover:bg-neutral-700"
-                  }`}
+                className={({ isActive }) =>
+                  `mx-2 mb-1 block rounded-lg px-4 py-2 ${
+                    isActive ? "bg-indigo-600 text-white" : "text-gray-300 hover:bg-gray-800"
+                  }`
+                }
                 onClick={() => setOpen(false)}
               >
                 {menu.name}
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>
+
+        <div className="absolute bottom-0 w-full border-t border-gray-800 p-3">
+          <Link to="/admin" className="block rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-gray-800" onClick={() => setOpen(false)}>
+            All organizers
+          </Link>
+        </div>
       </aside>
     </>
   );
@@ -96,7 +98,7 @@ function Layout() {
   const [open, setOpen] = useState<boolean>(false);
 
   return (
-    <div className="dark flex h-screen bg-neutral-800 text-white">
+    <div className="flex h-screen bg-gray-950 text-white">
       {/* Sidebar */}
       <Sidebar open={open} setOpen={setOpen} id={id} />
 
@@ -104,7 +106,7 @@ function Layout() {
       <div className="flex-1 flex flex-col sm:ml-64">
         <Navbar setOpen={setOpen} />
 
-        <main className="flex-1 pt-14 overflow-y-auto p-6 mt-6">
+        <main className="flex-1 overflow-y-auto p-6">
           <Outlet />
         </main>
       </div>
